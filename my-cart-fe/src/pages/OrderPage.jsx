@@ -19,12 +19,12 @@ export default function OrdersPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await http.get("/customer/orders", {
+      const res = await http.get("/orders/all", {
         params: { page: p, size: s },
       });
 
-      setOrders(res.data.content || []);
-      setTotalPages(res.data.totalPages ?? 0);
+      setOrders(res.data?.content || []);
+      setTotalPages(res.data?.totalPages ?? 0);
     } catch (e) {
       setError("Failed to load orders");
     } finally {
@@ -47,7 +47,7 @@ export default function OrdersPage() {
  
     try {
 
-      await http.post("/customer/orders", {
+      await http.post("/orders/create", {
         items: [{ productId: pid, qty: q }],
       });
  
@@ -63,7 +63,7 @@ export default function OrdersPage() {
  
   const cancelOrder = async (orderId) => {
     try {
-      await http.patch(`/customer/orders/${orderId}/cancel`);
+      await http.patch(`/orders/${orderId}/cancel`);
       setToast({ type: "success", message: `Order ${orderId} cancelled` });
       await loadOrders(page, size);
     } catch (e) {

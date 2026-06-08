@@ -15,7 +15,7 @@ export default function DashboardPage() {
       setLoading(true);
       setErr("");
       try {
-        const res = await http.get("/products/top", { params: { limit: 5 } });
+        const res = await http.get("/public/top");
         setTop(res.data || []);
       } catch (e) {
         setErr("Failed to load top-selling products");

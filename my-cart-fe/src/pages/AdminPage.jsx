@@ -19,7 +19,7 @@ export default function AdminPage() {
     if (!p || p <= 0) return setToast({ type: "error", message: "Price must be > 0" });
  
     try {
-      const res = await http.post("/admin/createProduct", { name: name.trim(), price: p });
+      const res = await http.post("products/admin/createProduct", { name: name.trim(), price: p });
       setToast({ type: "success", message: `Product created with id: ${res.data.id}` });
       setName("");
       setPrice("");
@@ -38,7 +38,7 @@ export default function AdminPage() {
     if (q < 0 || Number.isNaN(q)) return setToast({ type: "error", message: "Qty must be >= 0" });
  
     try {
-      await http.put(`/admin/products/${pid}/stock`, null, { params: { qty: q } });
+      await http.put(`inventory/admin/${pid}/stock`, null, { params: { qty: q } });
       setToast({ type: "success", message: `Stock updated for product ${pid}` });
       setStockProductId("");
       setStockQty("");

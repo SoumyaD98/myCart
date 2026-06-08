@@ -23,7 +23,6 @@ public class AuthController {
     }
 
     @PostMapping("/admin/create")
-    @SecurityRequirement(name = "basicAuth")
     public UserResponse createUserAdmin(@Valid @RequestBody RegisterRequest registerRequest,
                                         @RequestParam Roles role){
         return userService.createUserAdmin(registerRequest,role);

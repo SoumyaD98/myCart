@@ -1,0 +1,123 @@
+server:
+  port: 8765
+
+spring:
+  application:
+    name: api-gateway
+
+  main:
+    web-application-type: reactive   # Gateway must be reactive
+
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: false
+
+      # ------------------------------------------------------------------
+      # ✅ EXPLICIT ROUTES (SECURED & CONTROLLED)
+      # ------------------------------------------------------------------
+      routes:
+
+        # -------------------------
+        # ✅ PRODUCT SERVICE – ADMIN
+        # -------------------------
+        - id: product-admin
+          uri: lb://PRODUCT-SERVICE
+          predicates:
+            - Path=/products/admin/**,/inventory/admin/**
+          filters:
+            - name: RequireRole
+              args:
+                role: ADMIN
+
+        # -------------------------
+        # ✅ PRODUCT SERVICE – PUBLIC
+        # -------------------------
+        - id: product-public
+          uri: lb://PRODUCT-SERVICE
+          predicates:
+            - Path=/products/**,/inventory/**
+
+        # -------------------------
+        # ✅ ORDER SERVICE – PUBLIC
+        # -------------------------
+        - id: order-public
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/public/**
+
+        # -------------------------
+        # ✅ ORDER SERVICE – AUTH & REGISTER (PUBLIC)
+        # -------------------------
+        - id: order-auth
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/auth/**,/register/**
+
+        # -------------------------
+        # ✅ ORDER SERVICE – USER APIs (JWT REQUIRED)
+        # -------------------------
+        - id: order-user
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/orders/**,/me/**
+
+        # -------------------------
+        # ✅ ORDER SERVICE – ADMIN APIs
+        # -------------------------
+        - id: order-admin
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/admin/**
+          filters:
+            - name: RequireRole
+              args:
+                role: ADMIN
+
+      # ❌ Disable auto-discovery routes (IMPORTANT)
+      discovery:
+        locator:
+          enabled: false
+
+      # ❌ Disable MVC gateway (REACTIVE ONLY)
+      mvc:
+        enabled: false
+
+# ------------------------------------------------------------------
+# ✅ SERVICE DISCOVERY
+# ------------------------------------------------------------------
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    webclient:
+      enabled: true
+
+# ------------------------------------------------------------------
+# ✅ ACTUATOR
+# ------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    gateway:
+      enabled: true
+
+# ------------------------------------------------------------------
+# ✅ JWT CONFIG (MUST MATCH ORDER SERVICE)
+# ------------------------------------------------------------------
+jwt:
+  secret: this-is-a-very-strong-secret-key-1234567890

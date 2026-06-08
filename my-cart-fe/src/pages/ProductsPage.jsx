@@ -18,8 +18,8 @@ export default function ProductsPage() {
           params: { page, size }
         });
  
-        setItems(res.data.content || []);
-        setTotalPages(res.data.totalPages ?? 0);
+        setItems(res.data?.content || []);
+        setTotalPages(res.data?.totalPages ?? 0);
       } catch (e) {
         setError("Failed to load products");
       } finally {
@@ -93,7 +93,7 @@ export default function ProductsPage() {
                   <td style={{ padding: 12 }}>{p.name}</td>
                   <td style={{ padding: 12 }}>{p.price}</td>
                   <td style={{ padding: 12 }}>
-                    <span className="badge">{p.status || "ACTIVE"}</span>
+                    <span className="badge">{p.active ? "ACTIVE":"INACTIVE"}</span>
                   </td>
                 </tr>
               ))}
